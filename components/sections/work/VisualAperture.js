@@ -24,6 +24,7 @@ export default function VisualAperture({ visual, indexLabel, compact = false }) 
           fill
           sizes="(max-width: 768px) 92vw, 30vw"
           className="object-cover"
+          style={{ objectPosition: visual.objectPosition || "center" }}
         />
       ) : (
         <div className="relative w-full h-full flex flex-col justify-between p-4 lg:p-5">
