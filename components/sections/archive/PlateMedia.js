@@ -1,6 +1,7 @@
 "use client";
 
 import Image from "next/image";
+import PixelRevealOverlay from "@/components/ui/PixelRevealOverlay";
 
 /**
  * Sharp 0px architectural media frame for Archive Chapter Plates.
@@ -67,6 +68,7 @@ export default function PlateMedia({
         aria-hidden="true"
         className="absolute inset-0 bg-gradient-to-t from-[#060608]/55 via-transparent to-transparent pointer-events-none"
       />
+      <PixelRevealOverlay theme="dark" mode="scroll" cols={10} rows={6} />
     </div>
   ) : (
     /* Clean architectural slot when screenshot is not yet supplied */

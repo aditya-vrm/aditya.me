@@ -4,13 +4,13 @@
   --background: #F9F9FB;
   --foreground: #0A0A0A;
 
-  /* Swiss-editorial Work Triptych palette */
-  --work-ivory: #F8F6F1;
-  --work-linen: #EFECE5;
-  --work-border: #D6D1C7;
-  --work-ink: #1A1A1A;
-  --work-muted: #5C5852;
-  --work-slate: #3E5C76;
+  /* Work Triptych tokens aligned with site White & Orange theme */
+  --work-ivory: #F9F9FB;
+  --work-linen: #F1F2F6;
+  --work-border: #E2E4EA;
+  --work-ink: #0A0A0A;
+  --work-muted: #64748B;
+  --work-accent: #D97706;
 }
 
 @theme {

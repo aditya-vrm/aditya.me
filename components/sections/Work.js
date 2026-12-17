@@ -91,6 +91,15 @@ export default function Work({ loaderComplete }) {
             );
           }
 
+          // Draw continuous orange connecting SVG path from (720,0) -> (720,900)
+          const paths = container.querySelectorAll(".work-connecting-path");
+          paths.forEach((p) => {
+            const len = p.getTotalLength();
+            p.style.strokeDasharray = `${len}px`;
+            p.style.strokeDashoffset = `${len}px`;
+            tl.to(p, { strokeDashoffset: 0, ease: "none" }, 0);
+          });
+
           return () => {
             scrollTriggerRef.current = null;
           };
@@ -145,8 +154,38 @@ export default function Work({ loaderComplete }) {
       ref={sectionRef}
       id="work"
       aria-label="Work Experience"
-      className="relative w-full bg-[var(--work-ivory,#F8F6F1)] border-t border-b border-[var(--work-border,#D6D1C7)] z-10 overflow-hidden"
+      className="relative w-full bg-[var(--work-ivory,#F9F9FB)] border-t border-b border-[var(--work-border,#E2E4EA)] z-10 overflow-hidden"
     >
+      {/* Continuous Orange Connecting Line (enters top-center from About -> exits bottom-center into Archive) */}
+      <div
+        aria-hidden="true"
+        className="absolute inset-0 pointer-events-none z-10 overflow-visible hidden md:block"
+      >
+        <svg
+          className="w-full h-full"
+          viewBox="0 0 1440 900"
+          fill="none"
+          preserveAspectRatio="none"
+        >
+          <path
+            className="work-connecting-path opacity-30 blur-[3px]"
+            d="M 720,0 C 500,120 180,220 180,450 C 180,680 960,740 1260,660 C 1260,800 940,850 720,900"
+            stroke="var(--color-accent, #D97706)"
+            strokeWidth="5"
+            strokeLinecap="round"
+            style={{ vectorEffect: "non-scaling-stroke" }}
+          />
+          <path
+            className="work-connecting-path"
+            d="M 720,0 C 500,120 180,220 180,450 C 180,680 960,740 1260,660 C 1260,800 940,850 720,900"
+            stroke="var(--color-accent, #D97706)"
+            strokeWidth="1.75"
+            strokeLinecap="round"
+            style={{ vectorEffect: "non-scaling-stroke" }}
+          />
+        </svg>
+      </div>
+
       <DesktopTriptych
         items={WORK_EXPERIENCE}
         activeIndex={activeIndex}

@@ -37,9 +37,9 @@ export default function Archive({ loaderComplete }) {
             ease: "none",
             scrollTrigger: {
               trigger: container,
-              start: "top 80%",
-              end: "bottom 75%",
-              scrub: 1.2,
+              start: "top bottom",
+              end: "bottom bottom",
+              scrub: 1,
               invalidateOnRefresh: true,
             },
           });
@@ -242,22 +242,22 @@ export default function Archive({ loaderComplete }) {
       aria-label="Selected Projects Archive"
       className="relative w-full bg-[#060608] text-white border-t border-white/10 py-24 lg:py-32 z-10 overflow-x-clip"
     >
-      {/* Continuous Amber (#D97706) Scroll-Drawn Connecting Line (top-center from #work -> bottom-center into #story) */}
+      {/* Continuous Amber/Orange (#D97706) Scroll-Drawn Connecting Line (top-center from #work -> bottom-center into #story) */}
       <div
         aria-hidden="true"
-        className="absolute inset-0 pointer-events-none z-0 overflow-hidden hidden md:block"
+        className="absolute inset-0 pointer-events-none z-10 overflow-hidden hidden md:block"
       >
         <svg
-          className="w-full h-full opacity-35"
+          className="w-full h-full"
           viewBox="0 0 1440 2400"
           fill="none"
           preserveAspectRatio="none"
         >
           <path
-            className="archive-connecting-path opacity-25 blur-[3px]"
+            className="archive-connecting-path opacity-30 blur-[3px]"
             d="M 720,0 C 720,180 1280,260 1280,520 C 1280,820 160,960 160,1260 C 160,1560 1280,1720 1280,2020 C 1280,2220 720,2280 720,2400"
             stroke="var(--color-accent, #D97706)"
-            strokeWidth="4"
+            strokeWidth="5"
             strokeLinecap="round"
             style={{ vectorEffect: "non-scaling-stroke" }}
           />
@@ -265,7 +265,7 @@ export default function Archive({ loaderComplete }) {
             className="archive-connecting-path"
             d="M 720,0 C 720,180 1280,260 1280,520 C 1280,820 160,960 160,1260 C 160,1560 1280,1720 1280,2020 C 1280,2220 720,2280 720,2400"
             stroke="var(--color-accent, #D97706)"
-            strokeWidth="1.25"
+            strokeWidth="1.75"
             strokeLinecap="round"
             style={{ vectorEffect: "non-scaling-stroke" }}
           />
@@ -273,7 +273,7 @@ export default function Archive({ loaderComplete }) {
       </div>
 
       {/* Main Editorial Container */}
-      <div className="relative z-10 max-w-[1440px] mx-auto px-5 sm:px-8 lg:px-12">
+      <div className="relative z-20 max-w-[1440px] mx-auto px-5 sm:px-8 lg:px-12">
         {/* Section Header */}
         <header className="mb-16 lg:mb-24 space-y-5">
           <div
