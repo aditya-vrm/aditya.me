@@ -6,8 +6,7 @@ import { gsap, ScrollTrigger } from "@/lib/gsap";
 import {
   HeroLeadPlate,
   StaggeredDuoPlates,
-  CinemaWidePlate,
-  ClosingMosaicPlate,
+  ClosingAsymmetricSpread,
 } from "./archive/ChapterPlate";
 
 export default function Archive({ loaderComplete }) {
@@ -170,42 +169,45 @@ export default function Archive({ loaderComplete }) {
           );
         });
 
-        const duoLeft = container.querySelector("[data-duo-left]");
-        const duoRight = container.querySelector("[data-duo-right]");
+        const duoPairs = container.querySelectorAll("[data-duo-pair]");
+        duoPairs.forEach((pair) => {
+          const duoLeft = pair.querySelector("[data-duo-left]");
+          const duoRight = pair.querySelector("[data-duo-right]");
 
-        if (duoLeft && duoRight) {
-          gsap.fromTo(
-            duoLeft,
-            { y: 18 },
-            {
-              y: -18,
-              ease: "none",
-              scrollTrigger: {
-                trigger: duoLeft,
-                start: "top bottom",
-                end: "bottom top",
-                scrub: true,
-                invalidateOnRefresh: true,
-              },
-            }
-          );
+          if (duoLeft && duoRight) {
+            gsap.fromTo(
+              duoLeft,
+              { y: 16 },
+              {
+                y: -16,
+                ease: "none",
+                scrollTrigger: {
+                  trigger: pair,
+                  start: "top bottom",
+                  end: "bottom top",
+                  scrub: true,
+                  invalidateOnRefresh: true,
+                },
+              }
+            );
 
-          gsap.fromTo(
-            duoRight,
-            { y: -26 },
-            {
-              y: 26,
-              ease: "none",
-              scrollTrigger: {
-                trigger: duoRight,
-                start: "top bottom",
-                end: "bottom top",
-                scrub: true,
-                invalidateOnRefresh: true,
-              },
-            }
-          );
-        }
+            gsap.fromTo(
+              duoRight,
+              { y: -22 },
+              {
+                y: 22,
+                ease: "none",
+                scrollTrigger: {
+                  trigger: pair,
+                  start: "top bottom",
+                  end: "bottom top",
+                  scrub: true,
+                  invalidateOnRefresh: true,
+                },
+              }
+            );
+          }
+        });
       });
 
       // Refresh ScrollTrigger positions once fonts and images finish settling
@@ -311,8 +313,8 @@ export default function Archive({ loaderComplete }) {
           />
         </header>
 
-        {/* 5 Asymmetric Full-Bleed Editorial Chapter Plates */}
-        <div className="flex flex-col gap-y-24 lg:gap-y-36">
+        {/* 5 Asymmetric Editorial Chapter Plates */}
+        <div className="flex flex-col gap-y-24 lg:gap-y-28">
           {chapter01 && <HeroLeadPlate project={chapter01} total={total} />}
 
           {chapter02 && chapter03 && (
@@ -323,9 +325,13 @@ export default function Archive({ loaderComplete }) {
             />
           )}
 
-          {chapter04 && <CinemaWidePlate project={chapter04} total={total} />}
-
-          {chapter05 && <ClosingMosaicPlate project={chapter05} total={total} />}
+          {chapter04 && chapter05 && (
+            <ClosingAsymmetricSpread
+              fourth={chapter04}
+              fifth={chapter05}
+              total={total}
+            />
+          )}
         </div>
       </div>
     </section>

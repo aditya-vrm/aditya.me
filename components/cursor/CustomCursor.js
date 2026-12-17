@@ -2,16 +2,32 @@
 
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 
-const FIRE_CONFIG = {
-  count: 5,
-  rise: 2,
-  size: 4,
-  pointerAnim: true,
-  pointerAlpha: 0.35,
-  pointerSizeMult: 1.5,
-  clickAnim: true,
-  clickEmberCount: 25,
-};
+const TECH_SPRITES = [
+  {
+    name: "JavaScript",
+    svg: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><rect width="32" height="32" rx="4" fill="#F7DF1E"/><path d="M13.5 23.8c0 2.1-1.2 3.1-3.1 3.1-1.7 0-2.7-.9-3.2-1.9l1.8-1.1c.3.6.7 1.1 1.4 1.1.7 0 1.1-.3 1.1-1.3v-6.9h2v7zm4.9 3.1c-2 0-3.3-.9-3.9-2.2l1.8-1c.5.8 1.1 1.4 2.1 1.4.9 0 1.5-.4 1.5-1.1 0-.8-.6-1-1.7-1.5l-.6-.2c-1.7-.7-2.8-1.6-2.8-3.5 0-1.7 1.3-3.1 3.4-3.1 1.5 0 2.5.5 3.3 1.9l-1.8 1.1c-.4-.7-.8-1-1.5-1s-1.1.4-1.1 1c0 .7.4 1 1.4 1.4l.6.2c2 .8 3.1 1.7 3.1 3.6 0 2.1-1.6 3.3-3.8 3.3z" fill="#111"/></svg>`,
+  },
+  {
+    name: "TypeScript",
+    svg: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><rect width="32" height="32" rx="4" fill="#3178C6"/><path d="M15.6 17.7h-3v8.8h-2.1v-8.8h-3v-1.8h8.1v1.8zm6.4 8.9c-1.4 0-2.6-.4-3.4-1v-2c.8.7 1.9 1.1 3 1.1 1.1 0 1.7-.4 1.7-1.1 0-.6-.4-1-1.6-1.5l-.8-.3c-1.7-.7-2.5-1.5-2.5-3.1 0-1.7 1.3-2.9 3.4-2.9 1.2 0 2.2.3 3 .7l-.6 1.8c-.7-.4-1.5-.6-2.3-.6-.9 0-1.5.4-1.5 1 0 .6.4.9 1.5 1.4l.8.3c1.8.7 2.7 1.6 2.7 3.2 0 1.9-1.4 3-3.4 3z" fill="#fff"/></svg>`,
+  },
+  {
+    name: "React",
+    svg: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><circle cx="16" cy="16" r="2.6" fill="#61DAFB"/><g fill="none" stroke="#61DAFB" stroke-width="1.6"><ellipse cx="16" cy="16" rx="12" ry="4.6"/><ellipse cx="16" cy="16" rx="12" ry="4.6" transform="rotate(60 16 16)"/><ellipse cx="16" cy="16" rx="12" ry="4.6" transform="rotate(120 16 16)"/></g></svg>`,
+  },
+  {
+    name: "Next.js",
+    svg: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><circle cx="16" cy="16" r="14" fill="#0A0A0A" stroke="#FFFFFF" stroke-width="1.5"/><path d="M11.2 21.8V10.2h2l8.1 10.6V10.2h1.8v11.6h-1.9l-8.1-10.6v10.6h-1.9z" fill="#FFFFFF"/></svg>`,
+  },
+  {
+    name: "HTML",
+    svg: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><path d="M5 3h22l-2 22.5L16 29l-9-3.5L5 3z" fill="#E34F26"/><path d="M16 5.2v21.4l7.2-2.6L24.8 5.2H16z" fill="#EF652A"/><path d="M9.5 9.5h13l-.4 3.2h-9l.3 3.1h8.4l-.7 7.2-5.1 1.6-5.1-1.6-.3-3.6h3.2l.2 1.6 2 .6 2-.6.3-2.9H10.2L9.5 9.5z" fill="#fff"/></svg>`,
+  },
+  {
+    name: "CSS",
+    svg: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><path d="M5 3h22l-2 22.5L16 29l-9-3.5L5 3z" fill="#1572B6"/><path d="M16 5.2v21.4l7.2-2.6L24.8 5.2H16z" fill="#33A9DC"/><path d="M9.5 9.5h13l-.4 3.2h-9l.3 3.1h8.4l-.7 7.2-5.1 1.6-5.1-1.6-.3-3.6h3.2l.2 1.6 2 .6 2-.6.3-2.9H10.2L9.5 9.5z" fill="#fff"/></svg>`,
+  },
+];
 
 function subscribeCursorCapable(callback) {
   if (typeof window === "undefined") return () => {};
@@ -30,78 +46,31 @@ function getCursorCapableSnapshot() {
   return !isTouchDevice;
 }
 
-function isOverInteractive(x, y) {
-  if (typeof document === "undefined") return false;
-  return document.elementsFromPoint(x, y).some((el) => {
-    if (!el) return false;
-    if (["BUTTON", "INPUT", "A", "LABEL"].includes(el.tagName)) return true;
-    if (el.getAttribute?.("role") === "button") return true;
-    if (el.hasAttribute?.("data-cursor")) return true;
-    return (
-      el.classList?.contains("btn") ||
-      el.classList?.contains("demo-custom-select-trigger") ||
-      el.classList?.contains("demo-check-label")
-    );
-  });
-}
-
-class FlameParticle {
-  constructor(x, y, { rise, size }) {
-    this.x = x + (Math.random() - 0.5) * 8;
+class TechParticle {
+  constructor(x, y, image) {
+    this.x = x;
     this.y = y;
-    this.vx = (Math.random() - 0.5) * 1.8;
-    this.vy = -(Math.random() * rise + 1.2);
-    this.life = 1;
-    this.decay = Math.random() * 0.028 + 0.016;
-    this.size = Math.random() * size + 4;
-    this.isEmber = false;
+    this.alpha = 1;
+    this.image = image;
+    this.size = 22 + Math.random() * 8;
   }
 
   update() {
-    this.x += this.vx;
-    this.y += this.vy;
-    if (this.isEmber) {
-      this.vy += 0.06;
-    } else {
-      this.vx += (Math.random() - 0.5) * 0.35;
-    }
-    this.life -= this.decay;
-    this.size *= 0.968;
+    this.y -= 0.4;
+    this.alpha -= 0.02;
   }
 
-  draw(ctx, isPointer) {
-    const {
-      pointerAnim,
-      pointerAlpha,
-      pointerSizeMult,
-    } = FIRE_CONFIG;
-
-    const hue =
-      this.life > 0.55
-        ? 42 + (1 - this.life) * 22
-        : this.life > 0.2
-          ? 12
-          : 0;
-    const sat =
-      this.life > 0.2 ? 100 : Math.max(0, (this.life / 0.2) * 40);
-    const light = this.life > 0.2 ? 52 + this.life * 18 : 35;
-
+  draw(ctx) {
+    if (this.alpha <= 0) return;
     ctx.save();
-    let alpha = Math.max(0, this.life * 0.92);
-    let radius = Math.max(0.1, this.size);
-
-    if (pointerAnim && isPointer && !this.isEmber) {
-      alpha *= pointerAlpha;
-      radius *= pointerSizeMult;
-    }
-
-    ctx.globalAlpha = alpha;
-    ctx.fillStyle = `hsl(${hue}, ${sat}%, ${light}%)`;
-    ctx.shadowColor = `hsl(${hue}, 100%, 55%)`;
-    ctx.shadowBlur = 14;
-    ctx.beginPath();
-    ctx.arc(this.x, this.y, radius, 0, Math.PI * 2);
-    ctx.fill();
+    ctx.globalAlpha = Math.max(0, this.alpha);
+    ctx.drawImage(
+      this.image,
+      this.x - this.size / 2,
+      this.y - this.size / 2,
+      this.size,
+      this.size
+    );
     ctx.restore();
   }
 }
@@ -109,12 +78,9 @@ class FlameParticle {
 export default function CustomCursor() {
   const pointerRef = useRef(null);
   const canvasRef = useRef(null);
-  const flamesRef = useRef([]);
-  const mouseRef = useRef({
-    x: -100,
-    y: -100,
-    active: false,
-  });
+  const particlesRef = useRef([]);
+  const loadedImagesRef = useRef([]);
+  const lastSpawnRef = useRef({ x: -999, y: -999 });
   const rafRef = useRef(null);
 
   const enabled = useSyncExternalStore(
@@ -129,6 +95,7 @@ export default function CustomCursor() {
   useEffect(() => {
     if (!enabled) return;
 
+    let cancelled = false;
     const prefersReducedMotion = window.matchMedia(
       "(prefers-reduced-motion: reduce)"
     ).matches;
@@ -147,33 +114,50 @@ export default function CustomCursor() {
       window.addEventListener("resize", resize);
     }
 
+    // Preload inline SVG Data-URI sprites so there is zero external network dependency
+    Promise.all(
+      TECH_SPRITES.map(
+        ({ name, svg }) =>
+          new Promise((resolve) => {
+            const img = new Image();
+            img.onload = () => resolve({ name, image: img });
+            img.onerror = () => resolve(null);
+            img.src = `data:image/svg+xml;utf8,${encodeURIComponent(svg)}`;
+          })
+      )
+    ).then((results) => {
+      if (!cancelled) {
+        loadedImagesRef.current = results.filter(Boolean);
+      }
+    });
+
     const onMouseMove = (e) => {
       const { clientX, clientY } = e;
-      mouseRef.current.x = clientX;
-      mouseRef.current.y = clientY;
-      mouseRef.current.active = true;
 
       if (pointerRef.current) {
         pointerRef.current.style.transform = `translate3d(${clientX}px, ${clientY}px, 0)`;
       }
 
       setHidden(false);
-    };
 
-    const onClick = (e) => {
-      if (prefersReducedMotion || !FIRE_CONFIG.clickAnim) return;
-      const clickX = e.clientX;
-      const clickY = e.clientY;
-      for (let i = 0; i < FIRE_CONFIG.clickEmberCount; i++) {
-        const angle = Math.random() * Math.PI * 2;
-        const speed = Math.random() * 4.5 + 2;
-        const ember = new FlameParticle(clickX, clickY, FIRE_CONFIG);
-        ember.vx = Math.cos(angle) * speed;
-        ember.vy = Math.sin(angle) * speed - 1;
-        ember.decay = Math.random() * 0.035 + 0.015;
-        ember.size = Math.random() * 5 + 3;
-        ember.isEmber = true;
-        flamesRef.current.push(ember);
+      if (prefersReducedMotion || !loadedImagesRef.current.length) return;
+
+      const dist = Math.hypot(
+        clientX - lastSpawnRef.current.x,
+        clientY - lastSpawnRef.current.y
+      );
+
+      if (dist >= 16) {
+        lastSpawnRef.current = { x: clientX, y: clientY };
+        const sprite =
+          loadedImagesRef.current[
+            Math.floor(Math.random() * loadedImagesRef.current.length)
+          ];
+        if (sprite?.image) {
+          particlesRef.current.push(
+            new TechParticle(clientX, clientY, sprite.image)
+          );
+        }
       }
     };
 
@@ -195,54 +179,38 @@ export default function CustomCursor() {
       }
     };
 
-    const onMouseLeave = () => {
-      mouseRef.current.active = false;
-      setHidden(true);
-    };
-
-    const onMouseEnter = () => {
-      setHidden(false);
-    };
+    const onMouseLeave = () => setHidden(true);
+    const onMouseEnter = () => setHidden(false);
 
     window.addEventListener("mousemove", onMouseMove, { passive: true });
-    window.addEventListener("click", onClick, { passive: true });
     window.addEventListener("mouseover", onMouseOver, { passive: true });
     document.addEventListener("mouseleave", onMouseLeave);
     document.addEventListener("mouseenter", onMouseEnter);
 
-    const loop = () => {
+    const animate = () => {
       if (ctx && canvas) {
         ctx.clearRect(0, 0, canvas.width, canvas.height);
 
-        if (!prefersReducedMotion) {
-          const { x, y, active } = mouseRef.current;
-          const isPointer =
-            FIRE_CONFIG.pointerAnim && active && isOverInteractive(x, y);
-
-          if (active) {
-            for (let i = 0; i < FIRE_CONFIG.count; i++) {
-              flamesRef.current.push(new FlameParticle(x, y, FIRE_CONFIG));
-            }
-          }
-
-          flamesRef.current = flamesRef.current.filter((p) => p.life > 0);
-          for (let i = 0; i < flamesRef.current.length; i++) {
-            const p = flamesRef.current[i];
-            p.update();
-            p.draw(ctx, isPointer);
+        const particles = particlesRef.current;
+        for (let i = particles.length - 1; i >= 0; i--) {
+          const p = particles[i];
+          p.update();
+          p.draw(ctx);
+          if (p.alpha <= 0) {
+            particles.splice(i, 1);
           }
         }
       }
 
-      rafRef.current = requestAnimationFrame(loop);
+      rafRef.current = requestAnimationFrame(animate);
     };
 
-    rafRef.current = requestAnimationFrame(loop);
+    rafRef.current = requestAnimationFrame(animate);
 
     return () => {
+      cancelled = true;
       if (canvas) window.removeEventListener("resize", resize);
       window.removeEventListener("mousemove", onMouseMove);
-      window.removeEventListener("click", onClick);
       window.removeEventListener("mouseover", onMouseOver);
       document.removeEventListener("mouseleave", onMouseLeave);
       document.removeEventListener("mouseenter", onMouseEnter);
@@ -258,7 +226,7 @@ export default function CustomCursor() {
 
   return (
     <>
-      {/* Fire Trail Cursor Canvas */}
+      {/* Tech Cursor Floating Icons Trail Canvas */}
       <canvas
         ref={canvasRef}
         aria-hidden="true"
