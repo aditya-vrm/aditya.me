@@ -23,6 +23,9 @@ export function useLenis() {
       touchMultiplier: 1.2,
     });
 
+    // Expose Lenis instance for programmatic smooth scroll sync (e.g. triptych spines)
+    window.__lenis = lenis;
+
     // Sync Lenis scroll with GSAP ScrollTrigger updates
     lenis.on("scroll", () => {
       ScrollTrigger.update();
@@ -38,6 +41,7 @@ export function useLenis() {
     gsap.ticker.lagSmoothing(0);
 
     return () => {
+      delete window.__lenis;
       lenis.destroy();
       gsap.ticker.remove(updateTicker);
     };

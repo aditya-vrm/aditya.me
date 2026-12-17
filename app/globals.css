@@ -3,6 +3,14 @@
 :root {
   --background: #F9F9FB;
   --foreground: #0A0A0A;
+
+  /* Swiss-editorial Work Triptych palette */
+  --work-ivory: #F8F6F1;
+  --work-linen: #EFECE5;
+  --work-border: #D6D1C7;
+  --work-ink: #1A1A1A;
+  --work-muted: #5C5852;
+  --work-slate: #3E5C76;
 }
 
 @theme {
