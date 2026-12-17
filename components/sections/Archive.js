@@ -1,368 +1,333 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
-import Image from "next/image";
+import { useEffect, useRef } from "react";
 import { PROJECTS } from "@/lib/constants";
 import { gsap, ScrollTrigger } from "@/lib/gsap";
-import ScrollReveal from "../ui/ScrollReveal";
-import { ExternalLink } from "lucide-react";
+import {
+  HeroLeadPlate,
+  StaggeredDuoPlates,
+  CinemaWidePlate,
+  ClosingMosaicPlate,
+} from "./archive/ChapterPlate";
 
 export default function Archive({ loaderComplete }) {
-  const containerRef = useRef(null);
-  const scrollWrapRef = useRef(null);
-  const [activeIndex, setActiveIndex] = useState(0);
-  const [isMobileOrTouch, setIsMobileOrTouch] = useState(false);
+  const sectionRef = useRef(null);
 
   useEffect(() => {
-    if (typeof window === "undefined") return;
+    if (typeof window === "undefined" || !loaderComplete) return;
 
-    // Detect touch or small screen
-    const checkTouch = () => {
-      const match = window.matchMedia("(max-width: 1024px), (hover: none)").matches;
-      setIsMobileOrTouch(match);
-    };
+    const container = sectionRef.current;
+    if (!container) return;
 
-    checkTouch();
-    window.addEventListener("resize", checkTouch);
+    let mm;
+    const initTimer = setTimeout(() => {
+      mm = gsap.matchMedia();
 
-    return () => window.removeEventListener("resize", checkTouch);
-  }, []);
-
-  // Mobile Heading Reveal Scroll Trigger
-  useEffect(() => {
-    if (!loaderComplete || !isMobileOrTouch) return;
-
-    const timer = setTimeout(() => {
-      gsap.fromTo(".archive-section-header",
-        { opacity: 0, y: 40 },
-        {
-          opacity: 1,
-          y: 0,
-          duration: 0.6,
-          ease: "power2.out",
-          scrollTrigger: {
-            trigger: ".archive-section-header",
-            start: "top 95%",
-            toggleActions: "play none none reverse",
-          }
-        }
-      );
-    }, 200);
-
-    return () => clearTimeout(timer);
-  }, [isMobileOrTouch, loaderComplete]);
-
-  useEffect(() => {
-    if (!loaderComplete || isMobileOrTouch) return;
-
-    let ctx;
-    const timer = setTimeout(() => {
-      const scrollWrap = scrollWrapRef.current;
-      const container = containerRef.current;
-      if (!scrollWrap || !container) return;
-
-      const projectsCount = PROJECTS.length;
-
-      // GSAP context to handle cleanups
-      ctx = gsap.context(() => {
-        // Pin the entire section and slide the right text column up
-        const tl = gsap.timeline({
-          scrollTrigger: {
-            trigger: container,
-            start: "top top",
-            end: `+=${projectsCount * 100}%`,
-            scrub: 0.5,
-            pin: true,
-            pinSpacing: true,
-            onUpdate: (self) => {
-              const progress = self.progress;
-              const activeIdx = Math.min(
-                projectsCount - 1,
-                Math.floor(progress * (projectsCount + 0.1)) // slight padding to make last card linger
-              );
-              setActiveIndex(activeIdx);
-            }
-          }
-        });
-
-        // Translate the vertical details column upward
-        tl.to(scrollWrap, {
-          yPercent: -80, // brings the 5th project detail block to the center
-          ease: "none",
-        }, 0);
-
-        gsap.fromTo(".archive-section-header",
-          { opacity: 0, y: 40 },
-          {
-            opacity: 1,
-            y: 0,
-            duration: 0.6,
-            ease: "power2.out",
-            scrollTrigger: {
-              trigger: container,
-              start: "top 85%", // slides up instantly as section enters screen
-              toggleActions: "play none none reverse",
-            }
-          }
-        );
-
-        // Draw the curvy connecting line in the Archive section dynamically
-        const paths = document.querySelectorAll(".archive-connecting-path");
+      // Animations when user has not requested reduced motion
+      mm.add("(prefers-reduced-motion: no-preference)", () => {
+        // 1. Continuous amber SVG connecting line (enters top-center from #work, exits bottom-center into #story)
+        const paths = container.querySelectorAll(".archive-connecting-path");
         paths.forEach((p) => {
           const len = p.getTotalLength();
           p.style.strokeDasharray = `${len}px`;
           p.style.strokeDashoffset = `${len}px`;
-          
-          tl.to(p, {
+
+          gsap.to(p, {
             strokeDashoffset: 0,
             ease: "none",
-          }, 0);
+            scrollTrigger: {
+              trigger: container,
+              start: "top 80%",
+              end: "bottom 75%",
+              scrub: 1.2,
+              invalidateOnRefresh: true,
+            },
+          });
         });
 
-      }, container);
+        // 2. Section header rule + title entrance
+        const headerRule = container.querySelector("[data-archive-header-rule]");
+        if (headerRule) {
+          gsap.fromTo(
+            headerRule,
+            { scaleX: 0 },
+            {
+              scaleX: 1,
+              duration: 0.9,
+              ease: "power3.out",
+              scrollTrigger: {
+                trigger: headerRule,
+                start: "top 88%",
+                once: true,
+              },
+            }
+          );
+        }
 
-      ScrollTrigger.refresh();
-    }, 200);
+        const headerItems = container.querySelectorAll("[data-archive-header]");
+        if (headerItems.length) {
+          gsap.fromTo(
+            headerItems,
+            { y: 24, opacity: 0 },
+            {
+              y: 0,
+              opacity: 1,
+              duration: 0.7,
+              stagger: 0.08,
+              ease: "power3.out",
+              clearProps: "transform",
+              scrollTrigger: {
+                trigger: container,
+                start: "top 85%",
+                once: true,
+              },
+            }
+          );
+        }
+
+        // 3. Per-plate hairline rule draw, shutter-wipe reveal, and staggered text
+        const plates = container.querySelectorAll("[data-archive-plate]");
+        plates.forEach((plate) => {
+          const rule = plate.querySelector("[data-archive-rule]");
+          if (rule) {
+            gsap.fromTo(
+              rule,
+              { scaleX: 0 },
+              {
+                scaleX: 1,
+                duration: 0.8,
+                ease: "power3.out",
+                scrollTrigger: {
+                  trigger: plate,
+                  start: "top 86%",
+                  once: true,
+                },
+              }
+            );
+          }
+
+          const wipes = plate.querySelectorAll("[data-archive-wipe]");
+          if (wipes.length) {
+            gsap.fromTo(
+              wipes,
+              { clipPath: "inset(100% 0 0 0)" },
+              {
+                clipPath: "inset(0% 0 0 0)",
+                duration: 0.9,
+                stagger: 0.12,
+                ease: "power3.inOut",
+                scrollTrigger: {
+                  trigger: plate,
+                  start: "top 84%",
+                  once: true,
+                },
+              }
+            );
+          }
+
+          const staggers = plate.querySelectorAll("[data-archive-stagger]");
+          if (staggers.length) {
+            gsap.fromTo(
+              staggers,
+              { y: 24, opacity: 0 },
+              {
+                y: 0,
+                opacity: 1,
+                duration: 0.65,
+                stagger: 0.06,
+                ease: "power3.out",
+                clearProps: "transform",
+                scrollTrigger: {
+                  trigger: plate,
+                  start: "top 84%",
+                  once: true,
+                },
+              }
+            );
+          }
+        });
+      });
+
+      // Desktop-only (>= 1024px) scrubbed inner-media parallax & staggered duo opposing drift
+      mm.add("(min-width: 1024px) and (prefers-reduced-motion: no-preference)", () => {
+        const innerFrames = container.querySelectorAll("[data-archive-parallax]");
+        innerFrames.forEach((frame) => {
+          gsap.fromTo(
+            frame,
+            { yPercent: -4, scale: 1.14 },
+            {
+              yPercent: 4,
+              scale: 1.1,
+              ease: "none",
+              scrollTrigger: {
+                trigger: frame,
+                start: "top bottom",
+                end: "bottom top",
+                scrub: true,
+                invalidateOnRefresh: true,
+              },
+            }
+          );
+        });
+
+        const duoLeft = container.querySelector("[data-duo-left]");
+        const duoRight = container.querySelector("[data-duo-right]");
+
+        if (duoLeft && duoRight) {
+          gsap.fromTo(
+            duoLeft,
+            { y: 18 },
+            {
+              y: -18,
+              ease: "none",
+              scrollTrigger: {
+                trigger: duoLeft,
+                start: "top bottom",
+                end: "bottom top",
+                scrub: true,
+                invalidateOnRefresh: true,
+              },
+            }
+          );
+
+          gsap.fromTo(
+            duoRight,
+            { y: -26 },
+            {
+              y: 26,
+              ease: "none",
+              scrollTrigger: {
+                trigger: duoRight,
+                start: "top bottom",
+                end: "bottom top",
+                scrub: true,
+                invalidateOnRefresh: true,
+              },
+            }
+          );
+        }
+      });
+
+      // Refresh ScrollTrigger positions once fonts and images finish settling
+      if (document.fonts && document.fonts.ready) {
+        document.fonts.ready.then(() => {
+          ScrollTrigger.refresh();
+        });
+      } else {
+        ScrollTrigger.refresh();
+      }
+    }, 180);
+
+    const handleWindowLoad = () => ScrollTrigger.refresh();
+    window.addEventListener("load", handleWindowLoad);
 
     return () => {
-      clearTimeout(timer);
-      if (ctx) ctx.revert();
+      clearTimeout(initTimer);
+      window.removeEventListener("load", handleWindowLoad);
+      if (mm) mm.revert();
     };
-  }, [isMobileOrTouch, loaderComplete]);
+  }, [loaderComplete]);
 
-  // Accent glow matching each project brand
-  const getGlowColor = (index) => {
-    switch (index) {
-      case 0: return "bg-amber-500/10";      // Virtual Mouse
-      case 1: return "bg-emerald-500/10";    // ChatGPT Clone
-      case 2: return "bg-indigo-500/10";     // GoldenHire
-      case 3: return "bg-cyan-500/10";       // DevHub
-      case 4: return "bg-pink-500/10";       // Click1Studio
-      default: return "bg-accent/10";
-    }
-  };
+  const total = PROJECTS.length;
+  const chapter01 = PROJECTS[0];
+  const chapter02 = PROJECTS[1];
+  const chapter03 = PROJECTS[2];
+  const chapter04 = PROJECTS[3];
+  const chapter05 = PROJECTS[4];
 
   return (
-    <div id="archive" className="select-text overflow-visible relative">
-      {isMobileOrTouch ? (
-        // Mobile Layout: Normal Horizontal Swipeable Carousel (Light theme matches previous)
-        <section className="py-24 px-6 w-full max-w-7xl mx-auto flex flex-col justify-start bg-background border-t border-black/5">
-          <div className="mb-12 archive-section-header">
-            <span className="text-xs uppercase font-extrabold tracking-widest text-accent mb-3 block">
-              Featured Work
-            </span>
-            <h2 className="text-4xl font-black tracking-tight text-foreground font-display">
-              Projects <span className="text-gradient">Archive</span>.
-            </h2>
-          </div>
-
-          {/* Swipe Container */}
-          <div className="flex overflow-x-auto gap-6 snap-x snap-mandatory scrollbar-none pb-8 pr-6">
-            {PROJECTS.map((project) => (
-              <a
-                key={project.id}
-                href={project.link}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="snap-start shrink-0 w-[85vw] max-w-[340px] rounded-3xl border border-black/5 bg-white shadow-sm overflow-hidden flex flex-col group"
-              >
-                <div className="relative aspect-video w-full bg-gray-50 border-b border-black/5">
-                  <Image
-                    src={project.image}
-                    alt={project.title}
-                    fill
-                    sizes="340px"
-                    className="object-cover transition-all duration-300"
-                    unoptimized={true}
-                  />
-                </div>
-                <div className="p-6 flex flex-col flex-1 justify-between bg-white">
-                  <div>
-                    <h3 className="text-lg font-bold text-foreground group-hover:text-accent transition-colors duration-300">
-                      {project.title}
-                    </h3>
-                    <p className="text-[10px] text-muted font-mono uppercase mt-1 tracking-wider">
-                      {project.subtitle}
-                    </p>
-                    <p className="text-xs text-muted/80 mt-3 leading-relaxed line-clamp-3 font-light">
-                      {project.description}
-                    </p>
-                  </div>
-                  <div className="mt-6 flex flex-col gap-4">
-                    <div className="flex flex-wrap gap-1.5">
-                      {project.tags.slice(0, 3).map((tag, tIdx) => (
-                        <span key={tIdx} className="text-[8px] px-2 py-0.5 bg-black/[0.03] text-muted rounded font-semibold uppercase">
-                          {tag}
-                        </span>
-                      ))}
-                    </div>
-                    <div className="w-full py-2.5 rounded-xl bg-accent text-white text-xs font-bold uppercase tracking-wider flex items-center justify-center gap-1.5">
-                      <span>View Project</span>
-                      <ExternalLink className="w-3.5 h-3.5" />
-                    </div>
-                  </div>
-                </div>
-              </a>
-            ))}
-          </div>
-        </section>
-      ) : (
-        // Desktop Layout: Awwwards-style Split Screen Showroom (Dark theme background)
-        <section 
-          ref={containerRef} 
-          className="min-h-screen w-full relative bg-[#060608] flex items-center overflow-hidden border-t border-white/5 py-0"
+    <section
+      ref={sectionRef}
+      id="archive"
+      aria-label="Selected Projects Archive"
+      className="relative w-full bg-[#060608] text-white border-t border-white/10 py-24 lg:py-32 z-10 overflow-x-clip"
+    >
+      {/* Continuous Amber (#D97706) Scroll-Drawn Connecting Line (top-center from #work -> bottom-center into #story) */}
+      <div
+        aria-hidden="true"
+        className="absolute inset-0 pointer-events-none z-0 overflow-hidden hidden md:block"
+      >
+        <svg
+          className="w-full h-full opacity-35"
+          viewBox="0 0 1440 2400"
+          fill="none"
+          preserveAspectRatio="none"
         >
-          {/* Background Grid Pattern */}
-          <div className="absolute inset-0 grid-bg opacity-[0.03] pointer-events-none" />
-
-          {/* Dynamic Curvy Connecting Line (Desktop) */}
-          <div className="absolute inset-0 pointer-events-none z-0 overflow-visible hidden md:block">
-            <svg className="w-full h-full" viewBox="0 0 1440 900" fill="none" preserveAspectRatio="none">
-              <path
-                className="archive-connecting-path opacity-20 blur-[3px]"
-                d="M 720,0 C 400,150 100,300 100,450 C 100,600 600,550 720,600 C 850,650 1200,800 720,900"
-                stroke="var(--color-accent, #F59E0B)"
-                strokeWidth="5"
-                strokeLinecap="round"
-              />
-              <path
-                className="archive-connecting-path"
-                d="M 720,0 C 400,150 100,300 100,450 C 100,600 600,550 720,600 C 850,650 1200,800 720,900"
-                stroke="var(--color-accent, #F59E0B)"
-                strokeWidth="1.5"
-                strokeLinecap="round"
-              />
-            </svg>
-          </div>
-
-          {/* Background Soft Glow aura that morphs color */}
-          <div 
-            className={`absolute top-1/2 left-[25%] -translate-x-1/2 -translate-y-1/2 w-[550px] h-[550px] rounded-full blur-[140px] pointer-events-none -z-10 transition-all duration-1000 ease-in-out ${getGlowColor(activeIndex)}`} 
+          <path
+            className="archive-connecting-path opacity-25 blur-[3px]"
+            d="M 720,0 C 720,180 1280,260 1280,520 C 1280,820 160,960 160,1260 C 160,1560 1280,1720 1280,2020 C 1280,2220 720,2280 720,2400"
+            stroke="var(--color-accent, #D97706)"
+            strokeWidth="4"
+            strokeLinecap="round"
+            style={{ vectorEffect: "non-scaling-stroke" }}
           />
+          <path
+            className="archive-connecting-path"
+            d="M 720,0 C 720,180 1280,260 1280,520 C 1280,820 160,960 160,1260 C 160,1560 1280,1720 1280,2020 C 1280,2220 720,2280 720,2400"
+            stroke="var(--color-accent, #D97706)"
+            strokeWidth="1.25"
+            strokeLinecap="round"
+            style={{ vectorEffect: "non-scaling-stroke" }}
+          />
+        </svg>
+      </div>
 
-          {/* Section Header */}
-          <div className="absolute top-12 left-6 md:left-12 z-30 select-text archive-section-header">
-            <span className="text-[10px] uppercase font-extrabold tracking-widest text-accent mb-2 block">
-              Featured Work
+      {/* Main Editorial Container */}
+      <div className="relative z-10 max-w-[1440px] mx-auto px-5 sm:px-8 lg:px-12">
+        {/* Section Header */}
+        <header className="mb-16 lg:mb-24 space-y-5">
+          <div
+            data-archive-header
+            className="flex flex-wrap items-center justify-between gap-4 font-mono text-[10px] sm:text-[11px] uppercase tracking-[0.24em]"
+          >
+            <span className="inline-flex items-center gap-2 text-[#D97706] font-semibold">
+              <span className="w-1.5 h-1.5 bg-[#D97706]" />
+              SELECTED WORK · 01—0{total}
             </span>
-            <h2 className="text-3xl md:text-5xl font-medium tracking-tight text-white font-display">
-              My <span className="text-transparent bg-clip-text bg-gradient-to-r from-accent to-amber-500">Projects</span>.
+            <span className="text-white/45">
+              AI SYSTEMS · FULL STACK · COMPUTER VISION
+            </span>
+          </div>
+
+          <div
+            data-archive-header
+            className="flex flex-col md:flex-row md:items-end justify-between gap-6"
+          >
+            <h2 className="font-display text-4xl sm:text-5xl lg:text-6xl font-bold tracking-tight text-white leading-[1.02]">
+              Projects <span className="text-white/45 font-light">Archive</span>.
             </h2>
+            <p className="text-xs sm:text-sm text-white/55 max-w-md leading-relaxed font-light">
+              Five selected engineering plates spanning AI debugging, demand
+              forecasting, conversational RAG, real-time computer vision, and
+              developer platforms.
+            </p>
           </div>
 
-          <div className="max-w-7xl mx-auto px-6 md:px-12 w-full h-full flex flex-row items-stretch relative z-10">
-            
-            {/* Left Column: device Showcase (50% width, remains centered in viewport) */}
-            <div className="w-[50%] flex flex-col justify-center items-center relative pr-8">
-              
-              {/* High-Fidelity Glassmorphic Browser Frame Mockup */}
-              <div className="w-full aspect-video rounded-2xl border border-white/10 bg-[#111113]/90 backdrop-blur-xl shadow-2xl overflow-hidden flex flex-col relative">
-                
-                {/* Browser Header Bar */}
-                <div className="flex items-center gap-2 px-4 py-3 border-b border-white/5 bg-black/40 flex-shrink-0 relative z-10">
-                  <div className="flex gap-1.5">
-                    <div className="w-2.5 h-2.5 rounded-full bg-[#FF5F56]" />
-                    <div className="w-2.5 h-2.5 rounded-full bg-[#FFBD2E]" />
-                    <div className="w-2.5 h-2.5 rounded-full bg-[#27C93F]" />
-                  </div>
-                  {/* URL Address Bar */}
-                  <div className="mx-auto w-[60%] h-4.5 rounded-md bg-white/[0.03] border border-white/5 flex items-center justify-center text-[9px] font-mono text-muted/50 select-none">
-                    {PROJECTS[activeIndex].link.replace("https://", "").split("/")[0]}
-                  </div>
-                </div>
+          {/* Thin Amber Hairline Rule */}
+          <div
+            data-archive-header-rule
+            aria-hidden="true"
+            className="w-full h-px bg-[#D97706]/80 origin-left will-change-transform"
+          />
+        </header>
 
-                {/* Device Content: Morphing Screens */}
-                <div className="flex-1 relative bg-black/40 overflow-hidden">
-                  {PROJECTS.map((proj, idx) => {
-                    const isActive = activeIndex === idx;
-                    return (
-                      <div
-                        key={proj.id}
-                        className="absolute inset-0 transition-all duration-700 ease-in-out"
-                        style={{
-                          opacity: isActive ? 1 : 0,
-                          transform: isActive ? "scale(1) translateY(0px)" : "scale(0.96) translateY(20px)",
-                          pointerEvents: isActive ? "auto" : "none"
-                        }}
-                      >
-                        {/* Project screenshot */}
-                        <Image
-                          src={proj.image}
-                          alt={proj.title}
-                          fill
-                          sizes="(max-width: 1024px) 100vw, 50vw"
-                          className="object-cover"
-                          unoptimized={true}
-                        />
-                        {/* Shadow mask */}
-                        <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent pointer-events-none" />
-                      </div>
-                    );
-                  })}
-                </div>
+        {/* 5 Asymmetric Full-Bleed Editorial Chapter Plates */}
+        <div className="flex flex-col gap-y-24 lg:gap-y-36">
+          {chapter01 && <HeroLeadPlate project={chapter01} total={total} />}
 
-              </div>
+          {chapter02 && chapter03 && (
+            <StaggeredDuoPlates
+              primary={chapter02}
+              offset={chapter03}
+              total={total}
+            />
+          )}
 
-            </div>
+          {chapter04 && <CinemaWidePlate project={chapter04} total={total} />}
 
-            {/* Right Column: Sliding Project Narrative Details (50% width) */}
-            <div className="w-[50%] h-screen relative overflow-hidden pl-8 border-l border-white/5">
-              
-              {/* Scrollable Container (GSAP translates this upward) */}
-              <div ref={scrollWrapRef} className="w-full flex flex-col justify-start select-text">
-                {PROJECTS.map((proj, idx) => (
-                  <div 
-                    key={proj.id}
-                    className="h-screen w-full flex flex-col justify-center relative select-text"
-                  >
-                    <div className="max-w-md flex flex-col justify-start">
-                      <span className="font-mono text-[9px] font-bold text-accent tracking-widest uppercase mb-4 bg-accent/15 px-2.5 py-1 rounded-full w-fit">
-                        PROJECT 0{idx + 1}
-                      </span>
-                      
-                      <h3 className="text-3xl md:text-4xl font-bold text-white tracking-tight leading-snug">
-                        {proj.title}
-                      </h3>
-                      
-                      <span className="text-[10px] font-mono tracking-widest text-muted uppercase font-bold mt-1.5 block">
-                        {proj.subtitle}
-                      </span>
-
-                      <p className="text-xs md:text-sm text-muted/80 mt-6 leading-relaxed font-light">
-                        {proj.description}
-                      </p>
-
-                      <div className="flex flex-wrap gap-2 mt-6">
-                        {proj.tags.map((tag, tIdx) => (
-                          <span 
-                            key={tIdx} 
-                            className="text-[9px] font-mono font-bold uppercase tracking-wider text-accent bg-accent/10 px-2.5 py-1 rounded-full"
-                          >
-                            {tag}
-                          </span>
-                        ))}
-                      </div>
-
-                      {/* Visit Link button */}
-                      <a
-                        href={proj.link}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="mt-8 py-3 px-6 rounded-xl bg-accent text-white text-[10px] font-mono font-bold uppercase tracking-widest flex items-center justify-center gap-2 w-fit transition-all duration-300 hover:bg-amber-600 hover:-translate-y-0.5 active:translate-y-0 shadow-lg shadow-accent/5"
-                      >
-                        <span>EXPLORE PROJECT</span>
-                        <ExternalLink className="w-3.5 h-3.5" />
-                      </a>
-                    </div>
-                  </div>
-                ))}
-              </div>
-
-            </div>
-
-          </div>
-        </section>
-      )}
-    </div>
+          {chapter05 && <ClosingMosaicPlate project={chapter05} total={total} />}
+        </div>
+      </div>
+    </section>
   );
 }

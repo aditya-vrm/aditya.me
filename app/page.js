@@ -57,9 +57,9 @@ export default function Home() {
             <Hero loaderComplete={loaderComplete} />
             <About />
             <Work loaderComplete={loaderComplete} />
+            <Archive loaderComplete={loaderComplete} />
             <Story />
             <TechTicker />
-            <Archive loaderComplete={loaderComplete} />
             <Contact loaderComplete={loaderComplete} />
           </main>
 

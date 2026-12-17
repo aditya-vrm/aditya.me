@@ -7,12 +7,12 @@ import { useMagnetic } from "@/hooks/useMagnetic";
 export default function Navbar() {
   const [activeSection, setActiveSection] = useState("");
 
-  // Intersection Observer for Active Section Tracking
+  // Intersection Observer for Active Section Tracking (threshold: 0 supports tall unpinned sections like #archive)
   useEffect(() => {
     const observerOptions = {
       root: null,
-      rootMargin: "-30% 0px -50% 0px", // Trigger when section occupies center of viewport
-      threshold: 0.15,
+      rootMargin: "-45% 0px -45% 0px",
+      threshold: 0,
     };
 
     const handleIntersection = (entries) => {
@@ -31,18 +31,23 @@ export default function Navbar() {
     });
 
     return () => {
-      NAV_LINKS.forEach((link) => {
-        const section = document.querySelector(link.href);
-        if (section) observer.unobserve(section);
-      });
+      observer.disconnect();
     };
   }, []);
 
-  // Smooth scroll handler
+  // Smooth scroll handler (routes through Lenis on desktop when active)
   const handleScroll = (e, href) => {
     e.preventDefault();
     const targetElement = document.querySelector(href);
-    if (targetElement) {
+    if (!targetElement) return;
+
+    if (
+      typeof window !== "undefined" &&
+      window.__lenis &&
+      typeof window.__lenis.scrollTo === "function"
+    ) {
+      window.__lenis.scrollTo(targetElement, { duration: 1.0 });
+    } else {
       targetElement.scrollIntoView({ behavior: "smooth", block: "start" });
     }
   };
